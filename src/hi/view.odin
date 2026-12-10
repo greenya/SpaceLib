@@ -364,28 +364,43 @@ child_by_index :: proc (v: ^View, index: int) -> ^View {
 }
 
 // Returns first child with given name
+// - `deep` if set, searches depth-first all the subtree
 @require_results
-child_by_name :: proc (v: ^View, name: string) -> ^View {
+child_by_name :: proc (v: ^View, name: string, deep := false) -> ^View {
     for c := v.first_child; c != nil; c = c.next_sibling {
         if c.name == name do return c
+        if deep && c.first_child != nil {
+            found := child_by_name(c, name, deep=true)
+            if found != nil do return found
+        }
     }
     return nil
 }
 
 // Returns first child with given `user_ptr`
+// - `deep` if set, searches depth-first all the subtree
 @require_results
-child_by_user_ptr :: proc (v: ^View, user_ptr: rawptr) -> ^View {
+child_by_user_ptr :: proc (v: ^View, user_ptr: rawptr, deep := false) -> ^View {
     for c := v.first_child; c != nil; c = c.next_sibling {
         if c.user_ptr == user_ptr do return c
+        if deep && c.first_child != nil {
+            found := child_by_user_ptr(c, user_ptr, deep=true)
+            if found != nil do return found
+        }
     }
     return nil
 }
 
 // Returns first child with given `user_idx`
+// - `deep` if set, searches depth-first all the subtree
 @require_results
-child_by_user_idx :: proc (v: ^View, user_idx: int) -> ^View {
+child_by_user_idx :: proc (v: ^View, user_idx: int, deep := false) -> ^View {
     for c := v.first_child; c != nil; c = c.next_sibling {
         if c.user_idx == user_idx do return c
+        if deep && c.first_child != nil {
+            found := child_by_user_idx(c, user_idx, deep=true)
+            if found != nil do return found
+        }
     }
     return nil
 }
