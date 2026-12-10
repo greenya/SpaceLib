@@ -753,7 +753,7 @@ wheel_one :: proc (v: ^View) -> (consumed: bool) {
     return scrolled || event.consumed
 }
 
-// Padded viewport rect for layout children.
+// Padded viewport rect for content children.
 // Also a scissor rect for them in case `.scissor` flag is used.
 @require_results
 viewport_rect :: proc (v: ^View) -> Rect {
@@ -765,7 +765,18 @@ viewport_rect :: proc (v: ^View) -> Rect {
     }
 }
 
-// Total rect of all layout children, including the current scroll.
+// True if `child` is positioned relative to its parent's padded, scrolled content origin.
+// This includes children positioned with `place` when the parent has no layout.
+@require_results
+_is_content_child :: proc (child: ^View) -> bool {
+    assert(child.parent != nil)
+    return .absolute not_in child.flags\
+        && .screen_relative not_in child.flags\
+        && .intext not_in child.flags\
+        && child.strata == child.parent.strata
+}
+
+// Total rect of all content children, including the current scroll.
 // With no eligible children, returns a zero-size rect at the padded, scrolled viewport origin.
 @require_results
 content_rect :: proc (v: ^View) -> Rect {
@@ -773,7 +784,7 @@ content_rect :: proc (v: ^View) -> Rect {
     bottom_right := top_left
     found_child := false
     for c := v.first_child; c != nil; c = c.next_sibling {
-        if .hidden in c.flags || !_is_layout_child(c) do continue
+        if .hidden in c.flags || !_is_content_child(c) do continue
         child_start := Vec2 { c.solved_rect.x, c.solved_rect.y }
         child_end := child_start + Vec2 { c.solved_rect.w, c.solved_rect.h }
         if !found_child {
@@ -856,6 +867,28 @@ scroll_to_start :: proc (v: ^View) {
 
 scroll_to_end :: proc (v: ^View) {
     scroll_to(v, scroll_min(v))
+}
+
+// Scrolls by the smallest amount needed to reveal a direct child.
+scroll_to_child :: proc (v, child: ^View) -> (scrolled: bool) {
+    ensure(v != nil && child != nil && child.parent == v, "Expected a direct child")
+    if .hidden in child.flags || !_is_content_child(child) do return false
+
+    if !v.ctx.solved && !solve_context(v.ctx) do return false
+    if visible_view(v) == nil do return false
+
+    viewport := viewport_rect(v)
+    rect := child.solved_rect
+    offset := core.rect_offset_into_rect(rect, viewport)
+
+    if rect.w > viewport.w || rect.h > viewport.h {
+        cover_offset := -core.rect_offset_into_rect(viewport, rect)
+        if rect.w > viewport.w do offset.x = cover_offset.x
+        if rect.h > viewport.h do offset.y = cover_offset.y
+    }
+
+    if offset == {} do return false
+    return scroll_by(v, offset)
 }
 
 scroll_layout_to_start :: proc (v: ^View) {

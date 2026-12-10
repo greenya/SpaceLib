@@ -78,7 +78,7 @@ _solve_children_fill_and_ratio_size :: proc (v: ^View, v_solved_scissor: Rect) {
     for c := v.first_child; c != nil; c = c.next_sibling {
         if .hidden in c.flags do continue
 
-        if _is_layout_child(c) {
+        if _is_content_child(c) {
             if _is_text_fit_width(c) {
                 non_fill_x_children_width += c.solved_rect.w
             } else if .fill_x in c.flags {
@@ -131,7 +131,7 @@ _solve_children_fill_and_ratio_size :: proc (v: ^View, v_solved_scissor: Rect) {
         }
 
         for c := v.first_child; c != nil; c = c.next_sibling {
-            if .hidden in c.flags || !_is_layout_child(c) do continue
+            if .hidden in c.flags || !_is_content_child(c) do continue
             if !_is_text_fit_width(c) {
                 if .fill_x in c.flags do c.solved_rect.w = fill_child_width
             }
@@ -166,7 +166,7 @@ _solve_children_fill_and_ratio_size :: proc (v: ^View, v_solved_scissor: Rect) {
             if .intext in c.flags do c.flags -= { ._intext_bound }
 
             switch {
-            case _is_layout_child(c):
+            case _is_content_child(c):
                 switch v.layout.dir {
                 case .none:
                     rel_rect := Rect { layout_cursor.x, layout_cursor.y, v_size_x_avail, v_size_y_avail }
@@ -259,7 +259,7 @@ _view_layout_content_fit :: proc (v: ^View) -> (child_count: i32, fit_size: Vec2
     fit_max: Vec2
 
     for c := v.first_child; c != nil; c = c.next_sibling {
-        if .hidden in c.flags || !_is_layout_child(c) do continue
+        if .hidden in c.flags || !_is_content_child(c) do continue
         child_count += 1
         fit_sum.x += c.solved_rect.w
         fit_sum.y += c.solved_rect.h
@@ -293,15 +293,6 @@ _view_layout_content_fit :: proc (v: ^View) -> (child_count: i32, fit_size: Vec2
     }
 
     return
-}
-
-@require_results
-_is_layout_child :: proc (child: ^View) -> bool {
-    assert(child.parent != nil)
-    return .absolute not_in child.flags\
-        && .screen_relative not_in child.flags\
-        && .intext not_in child.flags\
-        && child.strata == child.parent.strata
 }
 
 _place_rect_pos :: proc (result_rect: ^Rect, place: Place, size: Vec2, rel_rect: Rect) {
