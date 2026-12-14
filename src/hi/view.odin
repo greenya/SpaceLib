@@ -912,6 +912,16 @@ scroll_to_child :: proc (v, child: ^View) -> (scrolled: bool) {
     return scroll_by(v, offset)
 }
 
+// Scrolls to the first `.selected` non-`.hidden` content child (if any).
+scroll_to_selected_child :: proc (v: ^View) -> (scrolled: bool) {
+    for c := v.first_child; c != nil; c = c.next_sibling {
+        if .selected in c.flags && .hidden not_in c.flags && _is_content_child(c) {
+            return scroll_to_child(v, c)
+        }
+    }
+    return
+}
+
 scroll_layout_to_start :: proc (v: ^View) {
     switch v.layout.dir {
     case .none  : panic("The view has no layout")
