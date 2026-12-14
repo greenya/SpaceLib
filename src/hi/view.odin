@@ -610,6 +610,27 @@ set_disabled :: proc (v: ^View, on: bool, filter := Set_Filter { .self }) {
     }
 }
 
+// Updates `.selected` on the given `.check` or `.radio` view.
+// Works similar to `click_one()` except:
+// - Works on `.disabled` view
+// - Doesn't fire events
+set_selected :: proc (v: ^View, on: bool) {
+    if v.flags & { .check, .radio } == {} do return
+
+    if on {
+        if .radio in v.flags && v.parent != nil {
+            for s := v.parent.first_child; s != nil; s = s.next_sibling {
+                if .radio in s.flags {
+                    s.flags -= { .selected }
+                }
+            }
+        }
+        v.flags += { .selected }
+    } else {
+        v.flags -= { .selected }
+    }
+}
+
 set_strata :: proc (v: ^View, strata: Strata, filter := ~Set_Filter {}) {
     if .self in filter {
         v.strata = strata
@@ -669,7 +690,7 @@ hide :: proc (v: ^View) {
     queue_solve_context(v.ctx)
 }
 
-// Fires `Event_Clicked` event for the view as it would be clicked with a mouse.
+// Fires `Event_Clicked` for the view as it would be clicked with a mouse.
 //
 // The event will be propagated to native strata parents until consumed.
 // If you're in a parent view and want to re-route the event to a child view
@@ -679,7 +700,7 @@ click :: proc (v: ^View) -> (consumed: bool) {
     return
 }
 
-// Fires `Event_Clicked` event for the view as it would be clicked with a mouse.
+// Fires `Event_Clicked` for the view as it would be clicked with a mouse.
 // No propagation.
 click_one :: proc (v: ^View) -> (consumed: bool) {
     if .disabled in v.flags do return false
@@ -721,7 +742,7 @@ _click_one_before :: proc (v, stop_before: ^View) -> bool {
     return false
 }
 
-// Fires `Event_Wheeled` event for the view as it would be scrolled with a mouse wheel.
+// Fires `Event_Wheeled` for the view as it would be scrolled with a mouse wheel.
 //
 // The event will be propagated to native strata parents until consumed.
 // If you're in a parent view and want to re-route the event to a child view
@@ -731,7 +752,7 @@ wheel :: proc (v: ^View) -> (consumed: bool) {
     return
 }
 
-// Fires `Event_Wheeled` event for the view as it would be scrolled with a mouse wheel.
+// Fires `Event_Wheeled` for the view as it would be scrolled with a mouse wheel.
 // No propagation.
 wheel_one :: proc (v: ^View) -> (consumed: bool) {
     if .disabled in v.flags do return false
