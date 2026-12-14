@@ -694,7 +694,7 @@ click_one :: proc (v: ^View) -> (consumed: bool) {
     radio_consumed: bool
     if .radio in v.flags && v.parent != nil {
         for s := v.parent.first_child; s != nil; s = s.next_sibling {
-            if s != v && .selected in s.flags {
+            if s != v && .radio in s.flags && .selected in s.flags {
                 s.flags -= { .selected }
                 _emit(s, Event_Selection_Changed {})
             }
