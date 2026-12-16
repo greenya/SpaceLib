@@ -177,10 +177,10 @@ rect_offset_into_rect :: proc (r: Rect, v: Rect) -> (offset: Vec2) {
 
 rect_in_rect :: proc (inner: Rect, outer: Rect) -> bool {
     return\
-        inner.x < outer.x ||
-        inner.y < outer.y ||
-        (inner.x + inner.w) > (outer.x + outer.w) ||
-        (inner.y + inner.h) > (outer.y + outer.h)
+        inner.x >= outer.x &&
+        inner.y >= outer.y &&
+        (inner.x + inner.w) <= (outer.x + outer.w) &&
+        (inner.y + inner.h) <= (outer.y + outer.h)
 }
 
 rect_equal_approx :: proc (a: Rect, b: Rect, e: f32) -> bool {
