@@ -100,7 +100,7 @@ visible_text_hit_test :: proc (
     if require_hovered && .hovered not_in v.flags do return
 
     if scissor_enabled(v.solved_scissor) {
-        if !scissor_has_area(v.solved_scissor) || !core.pos_in_rect(pos, v.solved_scissor) {
+        if !scissor_has_area(v.solved_scissor) || !core.pos_in_rect_half_open(pos, v.solved_scissor) {
             return
         }
     }
@@ -108,7 +108,7 @@ visible_text_hit_test :: proc (
     it := visible_text_iterate(v, filter={ .word, .whitespace, .custom })
     for tok, rect in visible_text_next(&it) {
         if rect.w <= 0 || rect.h <= 0 do continue
-        if core.pos_in_rect(pos, rect) {
+        if core.pos_in_rect_half_open(pos, rect) {
             return { tok=tok, rect=rect, spans=it.spans }, true
         }
     }

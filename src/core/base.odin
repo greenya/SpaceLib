@@ -195,7 +195,14 @@ vec_zero_approx :: proc (a: Vec2, e: f32) -> bool {
     return abs(a.x)<e && abs(a.y)<e
 }
 
+// Includes all four edges.
 pos_in_rect :: proc (pos: Vec2, r: Rect) -> bool {
+    return r.x <= pos.x && pos.x <= r.x+r.w &&
+           r.y <= pos.y && pos.y <= r.y+r.h
+}
+
+// Includes left and top edges, excludes right and bottom.
+pos_in_rect_half_open :: proc (pos: Vec2, r: Rect) -> bool {
     return r.x <= pos.x && pos.x < r.x+r.w &&
            r.y <= pos.y && pos.y < r.y+r.h
 }
